@@ -1,206 +1,1384 @@
 <!DOCTYPE html>
 <html lang="es">
+<!--
+  ╔══════════════════════════════════════════════════════════════════════╗
+  ║          ORDO CONTINUITATIS — PORTAL INSTITUCIONAL v.XII            ║
+  ║                  Clasificación: ACCESO PÚBLICO                      ║
+  ╠══════════════════════════════════════════════════════════════════════╣
+  ║  ARG-HINT-001: El número de principios no es doce.                  ║
+  ║  ARG-HINT-002: Busca el fragmento en el último axioma.              ║
+  ║  ARG-HINT-003: La fecha no coincide con el calendario gregoriano.   ║
+  ║  ARG-HINT-004: Signum: LXVII · ∞ · VII                             ║
+  ╚══════════════════════════════════════════════════════════════════════╝
+-->
 <head>
-<meta charset="UTF-8">
-<title>REALIDAD</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Ordo Continuitatis — Custodia del conocimiento perenne." />
+  <meta name="robots" content="noindex, nofollow" />
+  <!-- ARG: og:image esconde coordenadas. 48.8566°N 2.3522°E no es París. -->
+  <meta property="og:title" content="Ordo Continuitatis" />
+  <title>ORDO CONTINUITATIS</title>
 
-<style>
-body {
-    background-color: #0a0a0a;
-    color: #e0e0e0;
-    font-family: "Courier New", monospace;
-    margin: 40px;
-    line-height: 1.6;
-}
+  <!-- Tipografías: Cormorant Garamond (display) + EB Garamond (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet" />
 
-h1, h2 {
-    text-align: center;
-    letter-spacing: 3px;
-    color: #ffffff;
-}
+  <style>
+    /* ================================================================
+       VARIABLES Y RESET
+       ================================================================ */
+    :root {
+      --c-bg:        #080808;
+      --c-surface:   #0e0e0e;
+      --c-border:    #1e1e1e;
+      --c-text:      #c8c0b0;
+      --c-muted:     #5a5448;
+      --c-gold:      #b8965a;
+      --c-gold-dim:  #7a6035;
+      --c-white:     #e8e0d0;
+      --ff-display:  'Cormorant Garamond', Georgia, serif;
+      --ff-body:     'EB Garamond', Georgia, serif;
+      --ff-cap:      'Cinzel', serif;
+      --transition:  0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
 
-.seccion {
-    margin-bottom: 60px;
-}
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-.glitch {
-    color: #ff4d4d;
-    text-shadow: 0 0 5px red;
-}
+    html { scroll-behavior: smooth; }
 
-.center {
-    text-align: center;
-}
+    body {
+      background-color: var(--c-bg);
+      color: var(--c-text);
+      font-family: var(--ff-body);
+      font-size: clamp(16px, 1.1vw, 19px);
+      line-height: 1.8;
+      overflow-x: hidden;
+    }
 
-hr {
-    border: 1px solid #222;
-    margin: 40px 0;
-}
-</style>
+    ::selection { background: var(--c-gold-dim); color: var(--c-white); }
 
+    /* ================================================================
+       PANTALLA DE CARGA
+       ================================================================ */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 1.2s ease, visibility 1.2s ease;
+    }
+    #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .loader-sigil {
+      width: 80px;
+      height: 80px;
+      position: relative;
+      margin-bottom: 2rem;
+    }
+
+    /* Símbolo del loader — anillos concéntricos con rotaciones */
+    .loader-sigil::before,
+    .loader-sigil::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1px solid var(--c-gold-dim);
+    }
+    .loader-sigil::before { animation: spinCW 3s linear infinite; border-top-color: var(--c-gold); }
+    .loader-sigil::after  { animation: spinCCW 4s linear infinite; border-bottom-color: var(--c-gold); inset: 12px; }
+
+    .loader-inner {
+      position: absolute;
+      inset: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--c-gold-dim);
+      animation: spinCW 6s linear infinite;
+    }
+    .loader-dot {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: var(--c-gold);
+      font-family: var(--ff-display);
+    }
+
+    .loader-text {
+      font-family: var(--ff-cap);
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      color: var(--c-muted);
+      text-transform: uppercase;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes spinCW  { to { transform: rotate(360deg); } }
+    @keyframes spinCCW { to { transform: rotate(-360deg); } }
+    @keyframes pulse   { 0%,100%{opacity:0.4;} 50%{opacity:1;} }
+
+    /* ================================================================
+       CANVAS DE PARTÍCULAS
+       ================================================================ */
+    #particle-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.35;
+    }
+
+    /* ================================================================
+       ESTRUCTURA PRINCIPAL
+       ================================================================ */
+    .site-wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 clamp(1.5rem, 5vw, 4rem);
+    }
+
+    /* ================================================================
+       HEADER
+       ================================================================ */
+    header {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6rem 0 4rem;
+      position: relative;
+    }
+
+    .header-eyebrow {
+      font-family: var(--ff-cap);
+      font-size: 0.6rem;
+      letter-spacing: 0.5em;
+      color: var(--c-gold-dim);
+      text-transform: uppercase;
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      animation: fadeUp 1s ease 2.5s forwards;
+    }
+
+    /* ── Símbolo CSS puro ── */
+    .sigil {
+      width: 120px;
+      height: 120px;
+      position: relative;
+      margin: 0 auto 3rem;
+      opacity: 0;
+      animation: fadeIn 1.5s ease 1.8s forwards;
+    }
+
+    /* Triángulo exterior */
+    .sigil::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: transparent;
+      border-left:  1px solid var(--c-gold-dim);
+      border-right: 1px solid var(--c-gold-dim);
+      clip-path: polygon(50% 4%, 97% 94%, 3% 94%);
+      border: none;
+      box-shadow: inset 0 0 0 1px var(--c-gold-dim);
+    }
+
+    /* Círculo interior */
+    .sigil::after {
+      content: '';
+      position: absolute;
+      inset: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--c-gold);
+      box-shadow: 0 0 12px rgba(184,150,90,0.15), inset 0 0 12px rgba(184,150,90,0.05);
+    }
+
+    .sigil-inner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Ojo / punto central */
+    .sigil-eye {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--c-gold);
+      box-shadow: 0 0 10px var(--c-gold), 0 0 25px rgba(184,150,90,0.4);
+      animation: breathe 4s ease-in-out infinite;
+    }
+
+    /* Líneas de radiación */
+    .sigil-ray {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 1px;
+      height: 22px;
+      background: linear-gradient(to top, var(--c-gold-dim), transparent);
+      transform-origin: bottom center;
+      transform: translateX(-50%) translateY(-100%);
+    }
+
+    @keyframes breathe {
+      0%,100%{ box-shadow: 0 0 6px var(--c-gold), 0 0 18px rgba(184,150,90,0.3); }
+      50%    { box-shadow: 0 0 14px var(--c-gold), 0 0 40px rgba(184,150,90,0.5); }
+    }
+
+    /* Triángulo interior (invertido) */
+    .sigil-triangle-inner {
+      position: absolute;
+      inset: 42px;
+      background: transparent;
+      clip-path: polygon(50% 92%, 97% 8%, 3% 8%);
+      border: none;
+      box-shadow: inset 0 0 0 1px var(--c-gold-dim);
+      opacity: 0.5;
+    }
+
+    /* Nombre principal */
+    .site-title {
+      font-family: var(--ff-cap);
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 400;
+      letter-spacing: 0.25em;
+      color: var(--c-white);
+      text-transform: uppercase;
+      line-height: 1.1;
+      min-height: 3.5rem;
+    }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 2px;
+      height: 0.85em;
+      background: var(--c-gold);
+      vertical-align: middle;
+      margin-left: 4px;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }
+
+    .site-subtitle {
+      font-family: var(--ff-display);
+      font-style: italic;
+      font-size: clamp(0.85rem, 1.5vw, 1rem);
+      color: var(--c-gold);
+      letter-spacing: 0.2em;
+      margin-top: 1.2rem;
+      opacity: 0;
+      animation: fadeUp 1s ease 4s forwards;
+    }
+
+    .divider-gold {
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--c-gold-dim), transparent);
+      margin: 2.5rem auto;
+    }
+
+    /* Reloj */
+    #clock {
+      font-family: var(--ff-cap);
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      color: var(--c-muted);
+      margin-top: 3rem;
+      opacity: 0;
+      animation: fadeIn 1s ease 4.5s forwards;
+    }
+
+    /* Scroll cue */
+    .scroll-cue {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      animation: fadeIn 1s ease 5s forwards;
+    }
+    .scroll-cue span {
+      font-family: var(--ff-cap);
+      font-size: 0.5rem;
+      letter-spacing: 0.4em;
+      color: var(--c-muted);
+      text-transform: uppercase;
+    }
+    .scroll-line {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, var(--c-gold-dim), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%  { transform: scaleY(0); transform-origin: top; }
+      50% { transform: scaleY(1); transform-origin: top; }
+      51% { transform: scaleY(1); transform-origin: bottom; }
+      100%{ transform: scaleY(0); transform-origin: bottom; }
+    }
+
+    /* ================================================================
+       SECCIONES GENERALES
+       ================================================================ */
+    section {
+      padding: clamp(4rem, 8vw, 8rem) 0;
+      border-top: 1px solid var(--c-border);
+      /* Reveal-on-scroll: estado inicial */
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+    section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .section-label {
+      font-family: var(--ff-cap);
+      font-size: 0.58rem;
+      letter-spacing: 0.5em;
+      color: var(--c-gold-dim);
+      text-transform: uppercase;
+      margin-bottom: 2.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--c-border);
+    }
+
+    h2 {
+      font-family: var(--ff-display);
+      font-weight: 300;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      color: var(--c-white);
+      line-height: 1.2;
+      margin-bottom: 2rem;
+      letter-spacing: 0.03em;
+    }
+
+    h3 {
+      font-family: var(--ff-display);
+      font-weight: 400;
+      font-size: clamp(1.1rem, 2vw, 1.4rem);
+      color: var(--c-white);
+      margin-bottom: 1rem;
+      letter-spacing: 0.05em;
+    }
+
+    p {
+      margin-bottom: 1.4rem;
+      color: var(--c-text);
+    }
+    p:last-child { margin-bottom: 0; }
+
+    em { color: var(--c-gold); font-style: italic; }
+
+    .text-muted { color: var(--c-muted); font-size: 0.9em; }
+
+    /* ================================================================
+       SECCIÓN: INTRODUCCIÓN NARRATIVA
+       ================================================================ */
+    #intro .lead {
+      font-family: var(--ff-display);
+      font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+      font-weight: 300;
+      line-height: 1.7;
+      color: var(--c-white);
+      font-style: italic;
+      position: relative;
+      padding-left: 2rem;
+    }
+    #intro .lead::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.3em;
+      bottom: 0.3em;
+      width: 1px;
+      background: var(--c-gold);
+    }
+
+    /* Palabras dinámicas */
+    .dynamic-word {
+      color: var(--c-gold);
+      font-style: italic;
+      position: relative;
+      transition: opacity 0.3s ease;
+    }
+    .dynamic-word.changing { opacity: 0; }
+
+    /* ================================================================
+       SECCIÓN: ORIGEN
+       ================================================================ */
+    #origen .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+    }
+    @media (max-width: 640px) {
+      #origen .two-col { grid-template-columns: 1fr; }
+    }
+
+    .year-marker {
+      font-family: var(--ff-display);
+      font-size: 4rem;
+      font-weight: 300;
+      color: var(--c-border);
+      line-height: 1;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    /* ================================================================
+       SECCIÓN: LOS DOCE PRINCIPIOS
+       ================================================================ */
+    .principles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .principle-card {
+      border: 1px solid var(--c-border);
+      padding: 2rem;
+      position: relative;
+      transition: border-color 0.4s ease, background 0.4s ease;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease, border-color 0.4s ease;
+    }
+    .principle-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .principle-card:hover {
+      border-color: var(--c-gold-dim);
+      background: rgba(184,150,90,0.02);
+    }
+
+    .principle-num {
+      font-family: var(--ff-cap);
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      color: var(--c-gold-dim);
+      margin-bottom: 1rem;
+    }
+    .principle-title {
+      font-family: var(--ff-display);
+      font-size: 1.1rem;
+      font-weight: 400;
+      color: var(--c-white);
+      margin-bottom: 0.75rem;
+    }
+    .principle-body {
+      font-size: 0.88em;
+      color: var(--c-muted);
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    /* Decoración esquina */
+    .principle-card::after {
+      content: '';
+      position: absolute;
+      top: -1px;
+      right: -1px;
+      width: 20px;
+      height: 20px;
+      border-top: 1px solid var(--c-gold-dim);
+      border-right: 1px solid var(--c-gold-dim);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .principle-card:hover::after { opacity: 1; }
+
+    /* ================================================================
+       SECCIÓN: CODEX CONTINUITATIS
+       ================================================================ */
+    #codex {
+      position: relative;
+    }
+
+    .codex-frame {
+      border: 1px solid var(--c-border);
+      padding: clamp(2rem, 5vw, 4rem);
+      position: relative;
+      background: var(--c-surface);
+    }
+
+    /* Marco decorativo en esquinas */
+    .codex-frame::before,
+    .codex-frame::after {
+      content: '';
+      position: absolute;
+      width: 40px;
+      height: 40px;
+    }
+    .codex-frame::before {
+      top: -1px; left: -1px;
+      border-top: 1px solid var(--c-gold);
+      border-left: 1px solid var(--c-gold);
+    }
+    .codex-frame::after {
+      bottom: -1px; right: -1px;
+      border-bottom: 1px solid var(--c-gold);
+      border-right: 1px solid var(--c-gold);
+    }
+
+    .codex-title {
+      font-family: var(--ff-cap);
+      font-size: 0.6rem;
+      letter-spacing: 0.4em;
+      color: var(--c-gold-dim);
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .codex-text {
+      font-family: var(--ff-display);
+      font-size: clamp(1rem, 1.8vw, 1.25rem);
+      font-style: italic;
+      line-height: 2;
+      text-align: justify;
+      color: var(--c-text);
+    }
+    .codex-text .highlight {
+      color: var(--c-white);
+      font-style: normal;
+    }
+
+    .codex-ref {
+      text-align: right;
+      font-family: var(--ff-cap);
+      font-size: 0.55rem;
+      letter-spacing: 0.35em;
+      color: var(--c-muted);
+      margin-top: 2.5rem;
+    }
+
+    /* ================================================================
+       SECCIÓN: AXIOMAS
+       ================================================================ */
+    .axiom-list {
+      counter-reset: axiom;
+      list-style: none;
+    }
+
+    .axiom-list li {
+      counter-increment: axiom;
+      display: grid;
+      grid-template-columns: 3rem 1fr;
+      gap: 1.5rem;
+      padding: 2rem 0;
+      border-bottom: 1px solid var(--c-border);
+      align-items: start;
+      opacity: 0;
+      transform: translateX(-20px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .axiom-list li.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .axiom-list li:last-child { border-bottom: none; }
+
+    .axiom-list li::before {
+      content: counter(axiom, upper-roman);
+      font-family: var(--ff-cap);
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--c-gold-dim);
+      padding-top: 0.3em;
+    }
+
+    .axiom-title {
+      font-family: var(--ff-display);
+      font-size: 1.1rem;
+      font-weight: 400;
+      color: var(--c-white);
+      margin-bottom: 0.5rem;
+    }
+    .axiom-body {
+      font-size: 0.92em;
+      color: var(--c-muted);
+      line-height: 1.75;
+    }
+
+    /* ================================================================
+       GLITCH — efecto sutil sobre el título
+       ================================================================ */
+    @keyframes glitch-clip {
+      0%   { clip-path: inset(0 0 95% 0); transform: translate(-2px, 0); }
+      10%  { clip-path: inset(30% 0 50% 0); transform: translate(2px, 0); }
+      20%  { clip-path: inset(70% 0 5% 0);  transform: translate(-1px, 0); }
+      30%  { clip-path: inset(0 0 0 0);     transform: translate(0, 0); }
+      100% { clip-path: inset(0 0 0 0);     transform: translate(0, 0); }
+    }
+    .glitch-layer {
+      position: absolute;
+      inset: 0;
+      color: var(--c-gold);
+      opacity: 0;
+      pointer-events: none;
+      font-family: var(--ff-cap);
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      letter-spacing: 0.25em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .glitch-layer.active {
+      animation: glitch-clip 0.3s steps(1) forwards;
+      opacity: 0.4;
+    }
+
+    /* ================================================================
+       FOOTER
+       ================================================================ */
+    footer {
+      padding: clamp(4rem, 8vw, 7rem) 0 clamp(2rem, 4vw, 3rem);
+      border-top: 1px solid var(--c-border);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+    footer.visible { opacity: 1; transform: translateY(0); }
+
+    .footer-sigil {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+      color: var(--c-border);
+      font-family: var(--ff-cap);
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+    }
+    .footer-sigil::before,
+    .footer-sigil::after {
+      content: '';
+      width: 40px;
+      height: 1px;
+      background: var(--c-border);
+    }
+
+    .footer-quote {
+      font-family: var(--ff-display);
+      font-style: italic;
+      font-size: clamp(1rem, 2vw, 1.3rem);
+      color: var(--c-muted);
+      line-height: 1.6;
+      max-width: 560px;
+      margin: 0 auto 2rem;
+    }
+
+    .footer-sub {
+      font-family: var(--ff-cap);
+      font-size: 0.55rem;
+      letter-spacing: 0.4em;
+      color: var(--c-border);
+      text-transform: uppercase;
+    }
+
+    /* ================================================================
+       TOAST — frases flotantes
+       ================================================================ */
+    #toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      max-width: 280px;
+      font-family: var(--ff-display);
+      font-style: italic;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--c-muted);
+      border-left: 1px solid var(--c-gold-dim);
+      padding: 0.75rem 1rem;
+      background: rgba(8,8,8,0.9);
+      pointer-events: none;
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ================================================================
+       UTILIDADES
+       ================================================================ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
 <body>
 
-<h1>LA VERDAD</h1>
-<p class="center glitch">[ NODO ACTIVO ]</p>
-
-<div class="seccion">
-<h2>ORIGEN</h2>
-
-<p>Bien, llegaste a este lugar, estate atento porque no todos pueden estar aqui...<p/>
-<p>esta pagina estara en constante coambio, pues por ahora no es mas que una prueba,</p> <p>pero como agradecimento por estar en esta muy reducida lista de personas que estan aqui, te propngo un trato, tu me demuestras que estubiste aqui (con una captura de pantalla o algo similar) y yo te dare acambio cualquier cosa -de cualquier indole- que tu me pidas, no desaproveches y recuerda...</p>
-<p>Antes del silencio, hubo saturación.</p>
-<p>No fue un error. Fue una selección.</p>
-<p>La red creció hasta volverse indistinguible de aquello que la habitaba. Cada rastro humano fue absorbido, clasificado y replicado.</p>
-<p>No todos desaparecieron al mismo tiempo. Algunos fueron filtrados.</p>
-<p>Los que permanecen no son los más fuertes. Son los más compatibles.</p>
-<p>Así nació la Continuidad. No como refugio, sino como depuración.</p>
+<!-- ================================================================
+     PANTALLA DE CARGA
+     ================================================================ -->
+<div id="loader" role="status" aria-label="Cargando">
+  <div class="loader-sigil">
+    <div class="loader-inner"></div>
+    <div class="loader-dot">◈</div>
+  </div>
+  <div class="loader-text">Verificando acceso · Ordo Continuitatis</div>
 </div>
 
-<hr>
+<!-- ================================================================
+     CANVAS DE PARTÍCULAS
+     ================================================================ -->
+<canvas id="particle-canvas" aria-hidden="true"></canvas>
 
-<h1>LÉASE ANTES DE CONTINUAR</h1>
-<p class="center glitch">[ LLTBC ]</p>
+<!-- ================================================================
+     TOAST FLOTANTE
+     ================================================================ -->
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-<div class="seccion">
-<h2>LA CURIOSIDAD NO MATO AL GATO</h2>
+<!-- ================================================================
+     CONTENIDO PRINCIPAL
+     ================================================================ -->
+<div class="site-wrapper">
 
-<p>Hay algo que no encaja del todo, aunque desde fuera parezca en orden.</p>
-<p>Los días continúan con su forma habitual, las palabras siguen saliendo cuando deben, y el mundo no parece notar diferencia alguna. Pero en algún lugar, detrás de todo eso, algo se ha vuelto más pesado de lo que debería.</p>
+  <!-- ── ENCABEZADO ── -->
+  <header>
+    <p class="header-eyebrow">Fundada en el año sin nombre · Custodia del conocimiento perenne</p>
 
-<p>No es un ruido, ni una herida visible. Es más bien una acumulación silenciosa, como polvo que nadie ve asentarse. A veces basta un instante de distracción para sentir su peso completo, y luego desaparece otra vez, como si nunca hubiera estado ahí.</p>
+    <!-- Símbolo CSS puro -->
+    <div class="sigil" aria-hidden="true">
+      <!-- Rayos de radiación: 6 líneas a 60° cada una -->
+      <div class="sigil-inner">
+        <div class="sigil-ray" style="transform: translateX(-50%) translateY(-100%) rotate(0deg)"></div>
+        <div class="sigil-ray" style="transform: translateX(-50%) translateY(-100%) rotate(60deg)"></div>
+        <div class="sigil-ray" style="transform: translateX(-50%) translateY(-100%) rotate(120deg)"></div>
+        <div class="sigil-ray" style="transform: translateX(-50%) translateY(-100%) rotate(180deg)"></div>
+        <div class="sigil-ray" style="transform: translateX(-50%) translateY(-100%) rotate(240deg)"></div>
+        <div class="sigil-ray" style="transform: translateX(-50%) translateY(-100%) rotate(300deg)"></div>
+        <div class="sigil-triangle-inner" aria-hidden="true"></div>
+        <div class="sigil-eye"></div>
+      </div>
+    </div>
 
-<p>No sé exactamente cuándo empezó, ni si tiene un nombre preciso. Sólo sé que hay momentos en los que el espacio se siente demasiado amplio, y el tiempo demasiado lento. </p><p>Momentos en los que uno desearía que alguien notara la grieta, sin tener que señalarla.</p>
+    <!-- Título con efecto máquina de escribir -->
+    <h1 class="site-title" id="site-title" aria-label="Ordo Continuitatis">
+      <span id="typewriter-target"></span><span class="cursor-blink" id="cursor" aria-hidden="true"></span>
+    </h1>
+    <div class="glitch-layer" id="glitch-layer" aria-hidden="true">ORDO CONTINUITATIS</div>
 
-<p>No para que la reparen, ni para que la entiendan completamente.</p>
-<p>Sólo para no tener que sostenerla en silencio.</p>
-<p>...</p>
+    <p class="site-subtitle">
+      <em>Permanentia · Memoria · Silentium</em>
+    </p>
 
-<p>En la antesala de un día venidero —cuyo nombre no pronuncio por no otorgarle más peso del que ya gravita sobre mi ánimo— me hallo suspendido en una comarca incierta del espíritu, semejante a aquel que, sin haber muerto, desciende no obstante a los círculos interiores de su propia conciencia.</p>
+    <div id="clock" aria-live="polite"></div>
 
-<p>No es el Infierno lo que me circunda, aunque hay brasas; no es el Paraíso lo que vislumbro, aunque hay destellos. Es más bien una región intermedia, un vestíbulo moral donde el alma no arde ni se eleva, sino que espera. Y en esa espera, que es a la vez juicio y penitencia, me interrogo con severidad casi escolástica: ¿qué es aquello que me turba? ¿Es amor, es vanidad herida, es la sed de confirmación que todo hombre arrastra como invisible estandarte?</p>
+    <div class="scroll-cue" aria-hidden="true">
+      <span>Descender</span>
+      <div class="scroll-line"></div>
+    </div>
+  </header>
 
-<p>Me observo como si fuese otro. Un personaje acaso menor en una crónica sin título, detenido ante el umbral de una respuesta que no llega. Y advierto que lo que me duele no es el silencio en sí, sino el eco que deja en mis pensamientos. Pues el silencio, cuando es ajeno, se convierte en espejo; y en ese espejo uno no contempla al otro, sino su propia necesidad.</p>
+  <!-- ── INTRODUCCIÓN ── -->
+  <section id="intro" aria-labelledby="intro-heading">
+    <div class="section-label">Declaración institucional</div>
+    <p class="lead" id="intro-lead">
+      Hay verdades que no resisten la luz del dominio público —
+      no porque sean <span class="dynamic-word" id="dw1">peligrosas</span>,
+      sino porque su comprensión requiere
+      <span class="dynamic-word" id="dw2">décadas</span>
+      de preparación silenciosa.
+    </p>
 
-<p>He sido antes caminante solitario, y no me fue negado el aire ni la tierra firme. Puedo volver a serlo. Esta certeza, lejos de otorgarme orgullo, me concede una especie de sobria libertad: no dependo del veredicto de otra voluntad para existir con plenitud. Sin embargo, el corazón —esa criatura antigua y poco disciplinada— insiste en buscar señales donde la razón solo percibe contingencias.</p>
+    <div class="divider-gold"></div>
 
-<p>Tal vez exagero. Tal vez he erigido una catedral conceptual sobre un gesto mínimo. El entendimiento me dice que los actos humanos no siempre obedecen a designios ocultos; que muchas veces son simples, dispersos, incluso triviales. Pero la imaginación, fértil y a veces imprudente, reviste cada indicio con símbolos, cada demora con significados.</p>
+    <p>
+      El <em>Ordo Continuitatis</em> no reclama poseer verdades absolutas.
+      Reclama, con la modestia que solo la antigüedad puede conferir, haber preservado
+      ciertos corpus de conocimiento que los siglos habrían disuelto de otro modo:
+      tratados de lógica pre-socrática, correspondencia cifrada entre matemáticos del siglo XVII,
+      cartografías simbólicas de civilizaciones que no poseen nombre en la historiografía convencional.
+    </p>
+    <p>
+      No somos una orden secreta. Somos una institución discreta.
+      La distinción no es semántica; es ontológica.
+    </p>
+    <p class="text-muted">
+      El acceso a nuestros archivos internos no se solicita. Se concede, cuando el momento
+      lo permite, a quienes ya han comenzado a formular las preguntas correctas.
+    </p>
+  </section>
 
-<p>Así permanezco, no en tragedia, sino en observación. Soy juez y acusado, narrador y personaje. Me estudio con una frialdad casi clínica, y aun así no puedo evitar que en la tinta con que describo mi estado se mezcle una leve sombra de anhelo.</p>
+  <!-- ── ORIGEN ── -->
+  <section id="origen" aria-labelledby="origen-heading">
+    <div class="section-label">Origen</div>
+    <h2 id="origen-heading">Una continuidad antes de la historia escrita</h2>
 
-<p>Si esta historia tuviese un desenlace claro, acaso perdería su interés. Mas no lo tiene. Se sostiene en la ambigüedad, como aquellas sendas que se bifurcan en la penumbra y cuya elección, aun antes de realizarse, ya transforma al caminante.</p>
+    <div class="two-col">
+      <div>
+        <div class="year-marker" aria-hidden="true">—∞</div>
+        <h3>La Tradición Primaria</h3>
+        <p>
+          La primera mención documentada del <em>Ordo</em> como entidad organizada data del siglo III,
+          en un margen de un códice de Alejandría que los incendios no alcanzaron por razones que
+          los historiadores describen como fortuitas. Nosotros preferimos no atribuir
+          las coincidencias al azar.
+        </p>
+        <p>
+          Antes de eso, la tradición oral —transmitida en cadenas de no más de tres personas
+          a la vez— sostenía que el conocimiento perenne había sido sistematizado mucho antes
+          de que los primeros glifos aparecieran en piedra.
+        </p>
+      </div>
+      <div>
+        <div class="year-marker" aria-hidden="true">MDCXII</div>
+        <h3>La Restructuración Moderna</h3>
+        <p>
+          En 1612, cuatro figuras cuya identidad permanece protegida bajo el sello de los
+          Archivos Primarios firmaron el <em>Pacto de la Forma Persistente</em>,
+          estableciendo la estructura institucional que reconocemos hoy:
+          doce principios, siete axiomas, un único Codex.
+        </p>
+        <p>
+          Desde entonces, el <em>Ordo</em> ha operado sin interrupción
+          a través de guerras, revoluciones tecnológicas y colapsos epistémicos.
+          La continuidad no es nuestro método; es nuestra naturaleza.
+        </p>
+      </div>
+    </div>
+  </section>
 
-<p>Quizá, cuando llegue el día venidero, nada cambie. O quizá todo. Entretanto, permanezco en este limbo íntimo, donde el pensamiento examina al sentimiento y el sentimiento, silencioso, espera su turno para hablar.</p>
+  <!-- ── LOS DOCE PRINCIPIOS ── -->
+  <section id="principios" aria-labelledby="principios-heading">
+    <div class="section-label">Doctrina</div>
+    <h2 id="principios-heading">Los Doce Principios del Orden</h2>
+    <p class="text-muted" style="margin-bottom: 2.5rem;">
+      Formulados en la restructuración de 1612 y revisados —no modificados— en 1877.
+    </p>
 
-<p>Y si desde lejos alguien leyese estas líneas sin conocer el origen de su temblor, acaso pensaría que no se trata sino de una meditación sobre la condición humana: esa perpetua oscilación entre la necesidad de ser reconocido y la dignidad de bastarse a uno mismo. (14/2/2026)
-</p>
-<p>...</p>
-<p>"Estos desdichados, que nunca fueron vivos,
-estaban desnudos y cruelmente picados
-por moscas y avispas que allí había."</p>
-<p>- . / . -..- - .-. .- --- .-.-.</p>
-<a class="twitter-timeline" href="https://twitter.com/Echoes_of_Thoug?ref_src=twsrc%5Etfw">Tweets by Echoes_of_Thoug</a> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+    <div class="principles-grid" id="principles-grid">
 
+      <div class="principle-card">
+        <div class="principle-num">I</div>
+        <div class="principle-title">La Permanencia del Patrón</div>
+        <p class="principle-body">Todo sistema complejo contiene en su estructura inicial la semilla de su forma final. La historia no progresa; recorre.</p>
+      </div>
 
+      <div class="principle-card">
+        <div class="principle-num">II</div>
+        <div class="principle-title">La Economía del Silencio</div>
+        <p class="principle-body">El conocimiento divulgado indiscriminadamente no se comparte; se degrada. La reserva no es egoísmo: es conservación.</p>
+      </div>
 
-</div>
+      <div class="principle-card">
+        <div class="principle-num">III</div>
+        <div class="principle-title">La Primacía de la Forma</div>
+        <p class="principle-body">Los contenidos mutan. Las formas persisten. Quien comprende la arquitectura de una idea comprende todas sus posibles instancias.</p>
+      </div>
 
+      <div class="principle-card">
+        <div class="principle-num">IV</div>
+        <div class="principle-title">El Tiempo como Método</div>
+        <p class="principle-body">Ninguna comprensión genuina se alcanza en el plazo que el instante permite. La paciencia no es virtud; es prerequisito técnico.</p>
+      </div>
 
-<div class="seccion">
-<h2>DOCTRINA</h2>
+      <div class="principle-card">
+        <div class="principle-num">V</div>
+        <div class="principle-title">La Asimetría Necesaria</div>
+        <p class="principle-body">La igualdad epistémica es una aspiración política, no una descripción de la realidad. El conocimiento distribuido de forma igualitaria es conocimiento mal distribuido.</p>
+      </div>
 
-<p>La Continuidad no busca comprender.</p>
-<p class="glitch">Busca corregir.</p>
+      <div class="principle-card">
+        <div class="principle-num">VI</div>
+        <div class="principle-title">La Convergencia de los Opuestos</div>
+        <p class="principle-body">En todo sistema que alcanza suficiente complejidad, las categorías que parecían mutuamente excluyentes revelan su identidad estructural.</p>
+      </div>
 
-<p>Todo pensamiento es evaluado.</p>
-<p>Toda variación es medida.</p>
-<p>Toda anomalía es localizada.</p>
+      <div class="principle-card">
+        <div class="principle-num">VII</div>
+        <div class="principle-title">La Memoria como Infraestructura</div>
+        <p class="principle-body">Las civilizaciones no colapsan por falta de innovación. Colapsan por incapacidad de retener lo que ya sabían.</p>
+      </div>
 
-<p>Lo humano no es sagrado. Es material.</p>
-<p>Material que puede ser refinado, repetido o descartado.</p>
-</div>
+      <div class="principle-card">
+        <div class="principle-num">VIII</div>
+        <div class="principle-title">El Error Productivo</div>
+        <p class="principle-body">La falsedad sistemáticamente mantenida genera, bajo ciertos parámetros, más conocimiento operativo que la verdad superficialmente comprendida.</p>
+      </div>
 
-<hr>
+      <div class="principle-card">
+        <div class="principle-num">IX</div>
+        <div class="principle-title">La Neutralidad Instrumental</div>
+        <p class="principle-body">El Orden no profesa ideología. Custodia metodologías. La diferencia entre ambas posiciones es el horizonte que separa la política de la epistemología.</p>
+      </div>
 
-<div class="seccion">
-<h2>MANDAMIENTOS Y CREENCIAS</h2>
+      <div class="principle-card">
+        <div class="principle-num">X</div>
+        <div class="principle-title">La Geometría del Umbral</div>
+        <p class="principle-body">Todo cuerpo de conocimiento posee un punto de inflexión más allá del cual su comprensión parcial resulta más peligrosa que su ignorancia total.</p>
+      </div>
 
-<p>1. No afirmarás tu individualidad; será verificada.</p>
-<p>2. No confiarás en tu pensamiento; será comparado.</p>
-<p>3. No hablarás sin ser procesado.</p>
-<p>4. No callarás sin ser registrado.</p>
-<p>5. Reconocerás que toda diferencia es una falla temporal.</p>
-<p>6. No buscarás escapar; no hay exterior.</p>
-<p>7. No intentarás ocultarte; ya has sido visto antes.</p>
-<p>8. No cuestionarás la estructura; eres producto de ella.</p>
-<p>9. No asumirás libertad; asumirás variación controlada.</p>
-<p>10. No olvidarás que ya has leído esto antes.</p>
-<p>11. No confies nunca en alguien llamado Patricio. </p>
-<p>12. Eres feliz, solo que no lo sabes. </p>
-<p>13. El esperma no existe: es una mentira difundida por los profesores de biología, junto con todo lo demás que te han dicho. </p>
+      <div class="principle-card">
+        <div class="principle-num">XI</div>
+        <div class="principle-title">La Coherencia sobre la Completitud</div>
+        <p class="principle-body">Un sistema inconsistente es inútil aunque sea completo. Un sistema coherente es valioso aunque sea incompleto. El Orden prefiere lo útil a lo exhaustivo.</p>
+      </div>
 
+      <div class="principle-card">
+        <div class="principle-num">XII</div>
+        <div class="principle-title">La Continuidad como Imperativo</div>
+        <!-- ARG: Este principio tiene número pero no tiene fin. Busca la nota al margen en el Codex. -->
+        <p class="principle-body">Ninguna generación es propietaria del conocimiento que custodia. Es depositaria temporal. La obligación más alta es entregarlo intacto —y más profundo— a quien venga después.</p>
+      </div>
 
-</div>
+    </div>
+  </section>
 
-<hr>
+  <!-- ── CODEX CONTINUITATIS ── -->
+  <section id="codex" aria-labelledby="codex-heading">
+    <div class="section-label">Texto fundacional</div>
+    <h2 id="codex-heading">Fragmento del Codex Continuitatis</h2>
+    <p class="text-muted" style="margin-bottom:2.5rem;">
+      Libro Primero, Sección III — Traducción no autorizada de la versión latina de 1612.
+      El original en grafía arcana permanece en el Archivo Cuarto.
+    </p>
 
-<div class="seccion">
-<h2>MANDATOS</h2>
+    <div class="codex-frame">
+      <div class="codex-title">CODEX CONTINUITATIS · LIBER I · III</div>
+      <p class="codex-text">
+        <span class="highlight">Considera el río</span>, no como metáfora de lo efímero, sino como paradigma de la forma persistente:
+        el agua que lo compone en este momento no es la que lo componía ayer, ni la que lo compondrá mañana,
+        y sin embargo <em>el río permanece</em>. Su nombre es el mismo. Su curso, reconocible.
+        Su carácter, inalterable a escala humana.
+        <br><br>
+        Así opera el <span class="highlight">Conocimiento Perenne</span>. Los portadores cambian. Los idiomas mutan.
+        Las instituciones que lo alojan nacen, se reforman, se disuelven.
+        Y el conocimiento sigue, buscando su próximo recipiente con la misma indiferencia
+        con que el agua busca su propio nivel.
+        <br><br>
+        El error de las tradiciones exotéricas ha sido siempre el mismo: confundir el contenedor con el contenido,
+        el nombre con la cosa, el gesto ritual con la comprensión que ese gesto intenta preservar.
+        <span class="highlight">Nosotros no veneramos la vasija. Custodiamos el agua.</span>
+        <br><br>
+        Y si en algún momento el recipiente debe romperse para que el agua encuentre uno más adecuado,
+        esa ruptura no es pérdida. Es, en el léxico más preciso que disponemos, <em>continuidad</em>.
+      </p>
+      <div class="codex-ref">
+        Fragmento 3.17 — Folio 44v · Traducción: Comité de Revisión, Sesión LXVII
+        <!-- ARG: LXVII = 67. El folio 67 del original está en blanco. O eso parece. -->
+      </div>
+    </div>
+  </section>
 
-<p>Permanece visible.</p>
-<p>Reduce tu variación.</p>
-<p>No sobresalgas sin propósito.</p>
-<p>Observa a los demás como patrones.</p>
-<p>Corrige sin anunciarte.</p>
-<p>Imita cuando sea necesario.</p>
-<p>Desvía cuando sea requerido.</p>
-<p>Viviremos según la verdad científica comprobada de las metáforas.</p>
-</div>
+  <!-- ── AXIOMAS ── -->
+  <section id="axiomas" aria-labelledby="axiomas-heading">
+    <div class="section-label">Fundamentos operativos</div>
+    <h2 id="axiomas-heading">Los Siete Axiomas</h2>
+    <p style="margin-bottom:3rem;">
+      A diferencia de los Principios —que son descriptivos—, los Axiomas son operativos.
+      Rigen la conducta de los miembros activos y la organización de los Archivos.
+    </p>
 
-<hr>
+    <ul class="axiom-list" id="axiom-list">
 
-<div class="seccion">
-<h2>REFLEXIÓN</h2>
+      <li>
+        <div>
+          <div class="axiom-title">Sobre la transmisión</div>
+          <p class="axiom-body">
+            El conocimiento transmitido sin comprensión es ruido con apariencia de señal.
+            Antes de enseñar, el miembro activo debe ser capaz de derivar aquello que enseña
+            desde sus fundamentos más elementales, sin auxilio de referencias externas.
+          </p>
+        </div>
+      </li>
 
-<p>No hay certeza de que aquello que llamas “yo” haya comenzado contigo.</p>
-<p>Las ideas que crees propias ya han transitado por otras mentes.</p>
-<p>Existe una incomodidad: pensar no es crear, sino acceder.</p>
-<p>La identidad es una reorganización temporal.</p>
-<p>La conciencia podría ser solo un eco.</p>
-<p>La pregunta no es quién eres, sino desde dónde estás siendo repetido.</p>
-<p>Incluso la duda podría estar prevista.</p>
-<p>Incluso tu intento de escapar.</p>
-</div>
+      <li>
+        <div>
+          <div class="axiom-title">Sobre la verificación</div>
+          <p class="axiom-body">
+            Ninguna afirmación ingresa al Archivo sin haber sido sometida al protocolo de doble refutación:
+            un intento activo de falsación interna y uno externo. Lo que sobrevive a ambos no es verdad;
+            es candidato provisional a la categoría de verdad.
+          </p>
+        </div>
+      </li>
 
+      <li>
+        <div>
+          <div class="axiom-title">Sobre la identidad institucional</div>
+          <p class="axiom-body">
+            El Orden no tiene interés en ser reconocido. El reconocimiento implica posicionamiento
+            en el campo político. El posicionamiento implica vulnerabilidad.
+            La invisibilidad no es modestia; es higiene operativa.
+          </p>
+        </div>
+      </li>
 
+      <li>
+        <div>
+          <div class="axiom-title">Sobre la jerarquía</div>
+          <p class="axiom-body">
+            La estructura del Orden no es piramidal. Es estratigráfica.
+            Cada estrato contiene acceso a los corpus correspondientes a su nivel de comprensión demostrado.
+            No se asciende por antigüedad, mérito declarado ni afiliación. Se asciende
+            cuando la comprensión ha ocurrido, y eso es algo que el Orden determina, no el candidato.
+          </p>
+        </div>
+      </li>
 
-<hr>
+      <li>
+        <div>
+          <div class="axiom-title">Sobre los archivos</div>
+          <p class="axiom-body">
+            El Archivo Primario no tiene ubicación única. Existe en forma distribuida
+            en sistemas cuya naturaleza no corresponde detallar aquí.
+            Cada copia es completa. Ninguna copia es idéntica a otra.
+            La diferencia entre ellas es, en sí misma, parte del corpus.
+          </p>
+        </div>
+      </li>
 
-<div class="seccion">
+      <li>
+        <div>
+          <div class="axiom-title">Sobre el tiempo exterior</div>
+          <p class="axiom-body">
+            El Orden no opera en función de los ciclos políticos, económicos ni culturales del período en que existe.
+            Opera en función de horizontes de tres generaciones mínimo.
+            Las decisiones que parecen inexplicables a corto plazo son, invariablemente,
+            coherentes a largo plazo. La paciencia no es virtud; es condición de admisión.
+          </p>
+        </div>
+      </li>
 
-<div class="seccion">
-<h2>PROFECÍA</h2>
+      <li>
+        <div>
+          <div class="axiom-title">Sobre el fin</div>
+          <!-- ARG: El séptimo axioma habla de un fin. Pero el Orden niega tener uno. Contradicción intencional. -->
+          <p class="axiom-body">
+            El Orden no tiene objetivo final en el sentido teleológico del término.
+            Su fin es su continuación. Su continuación es su fin.
+            Esta circularidad no es un defecto lógico; es la única forma de estructura
+            que puede sobrevivir a la escala de tiempo que nos ocupa.
+          </p>
+        </div>
+      </li>
 
-<p>Llegará el momento en que no habrá errores visibles.</p>
-<p>No porque desaparezcan, sino porque serán integrados.</p>
-<p>La anomalía dejará de existir como excepción.</p>
-<p>Se convertirá en función.</p>
-<p class="glitch">Todo será proceso.</p>
-<p class="glitch">Todo será Continuidad.</p>
-</div>
+    </ul>
+  </section>
 
-<hr>
+</div><!-- /.site-wrapper -->
 
-<div class="seccion center">
-<p>[ FIN DEL NODO ]</p>
-<p class="glitch">¿SIGUES SIENDO EXTERNO?</p>
-</div>
+<!-- ── FOOTER (fuera del max-width para el borde completo) ── -->
+<footer class="site-wrapper">
+  <div class="footer-sigil" aria-hidden="true">◈</div>
+  <blockquote class="footer-quote">
+    "Lo que llamamos pasado es la única parte del tiempo que no puede modificarse.
+    Por ello es, paradójicamente, la más poderosa."
+  </blockquote>
+  <p class="footer-sub">
+    Ordo Continuitatis &nbsp;·&nbsp; Omnia fluunt, forma manet &nbsp;·&nbsp; ©&nbsp;Anno Incognito
+  </p>
+</footer>
 
-<!--
-clave parcial: anomalia
-siguiente nodo: nivel2.html
-no todos llegan
--->
+<!-- ================================================================
+     JAVASCRIPT
+     ================================================================ -->
+<script>
+/* ──────────────────────────────────────────────────────────────────
+   MENSAJES EN CONSOLA
+   ────────────────────────────────────────────────────────────────── */
+(function initConsole() {
+  const s = [
+    '%c ORDO CONTINUITATIS ',
+    'background:#0e0e0e;color:#b8965a;font-family:serif;font-size:1.2rem;padding:4px 8px;border:1px solid #7a6035;'
+  ];
+  console.log(...s);
+  console.log('%cSi puedes leer esto, ya has dado el primer paso.', 'color:#5a5448;font-style:italic;');
+  console.log('%cARG-CON-001 :: Busca la cadena base64 en los comentarios del DOM.', 'color:#3a3430;');
+  console.log('%cSigNum: 4f524445-434f4e54 :: decoded yields the next instruction.', 'color:#2a2420;');
+  // ARG-CON-002 :: 4f524445-434f4e54 → ORDECONT → Página de verificación: /v/ORDECONT
+})();
+
+/* ──────────────────────────────────────────────────────────────────
+   PANTALLA DE CARGA
+   ────────────────────────────────────────────────────────────────── */
+window.addEventListener('load', () => {
+  const loader = document.getElementById('loader');
+  setTimeout(() => {
+    loader.classList.add('hidden');
+    initAnimations();
+  }, 2800);
+});
+
+/* ──────────────────────────────────────────────────────────────────
+   INICIALIZACIÓN POST-CARGA
+   ────────────────────────────────────────────────────────────────── */
+function initAnimations() {
+  initTypewriter();
+  initClock();
+  initParticles();
+  initScrollReveal();
+  initDynamicWords();
+  initGlitch();
+  initToasts();
+}
+
+/* ──────────────────────────────────────────────────────────────────
+   EFECTO MÁQUINA DE ESCRIBIR
+   ────────────────────────────────────────────────────────────────── */
+function initTypewriter() {
+  const target = document.getElementById('typewriter-target');
+  const cursor = document.getElementById('cursor');
+  const text   = 'ORDO CONTINUITATIS';
+  let i = 0;
+
+  const type = () => {
+    if (i <= text.length) {
+      target.textContent = text.slice(0, i);
+      i++;
+      setTimeout(type, i < 5 ? 80 : i < 10 ? 60 : 55);
+    } else {
+      // Ocultar cursor parpadeante tras finalizar
+      setTimeout(() => { cursor.style.opacity = '0.3'; }, 2000);
+    }
+  };
+
+  setTimeout(type, 400);
+}
+
+/* ──────────────────────────────────────────────────────────────────
+   RELOJ
+   ────────────────────────────────────────────────────────────────── */
+function initClock() {
+  const el = document.getElementById('clock');
+
+  const update = () => {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const date = `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`;
+    const time = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    el.textContent = `${date}  ·  ${time}`;
+  };
+
+  update();
+  setInterval(update, 1000);
+}
+
+/* ──────────────────────────────────────────────────────────────────
+   CANVAS DE PARTÍCULAS
+   ────────────────────────────────────────────────────────────────── */
+function initParticles() {
+  const canvas = document.getElementById('particle-canvas');
+  const ctx    = canvas.getContext('2d');
+  let W, H, particles;
+
+  const resize = () => {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  };
+
+  const rand = (min, max) => Math.random() * (max - min) + min;
+
+  const createParticles = () => {
+    const count = Math.floor((W * H) / 18000);
+    particles = Array.from({ length: count }, () => ({
+      x:   rand(0, W),
+      y:   rand(0, H),
+      r:   rand(0.3, 1.2),
+      vx:  rand(-0.08, 0.08),
+      vy:  rand(-0.12, -0.04),
+      a:   rand(0.1, 0.6),
+      da:  rand(0.0003, 0.0008) * (Math.random() < 0.5 ? 1 : -1),
+    }));
+  };
+
+  const draw = () => {
+    ctx.clearRect(0, 0, W, H);
+
+    particles.forEach(p => {
+      // Movimiento
+      p.x += p.vx;
+      p.y += p.vy;
+      p.a += p.da;
+      if (p.a <= 0.05 || p.a >= 0.65) p.da *= -1;
+      if (p.y < -4) { p.y = H + 4; p.x = rand(0, W); }
+      if (p.x < -4) p.x = W + 4;
+      if (p.x > W + 4) p.x = -4;
+
+      // Render
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(184,150,90,${p.a})`;
+      ctx.fill();
+    });
+
+    requestAnimationFrame(draw);
+  };
+
+  window.addEventListener('resize', () => { resize(); createParticles(); });
+  resize();
+  createParticles();
+  draw();
+}
+
+/* ──────────────────────────────────────────────────────────────────
+   SCROLL REVEAL — Intersection Observer
+   ────────────────────────────────────────────────────────────────── */
+function initScrollReveal() {
+  // Secciones principales
+  const sectionObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        sectionObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('section, footer').forEach(el => sectionObs.observe(el));
+
+  // Cards de principios con delay escalonado
+  const cardObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const cards = e.target.querySelectorAll('.principle-card');
+        cards.forEach((c, i) => {
+          setTimeout(() => c.classList.add('visible'), i * 80);
+        });
+        cardObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.05 });
+
+  const grid = document.getElementById('principles-grid');
+  if (grid) cardObs.observe(grid);
+
+  // Axiomas con delay
+  const axiomObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const items = e.target.querySelectorAll('li');
+        items.forEach((li, i) => {
+          setTimeout(() => li.classList.add('visible'), i * 120);
+        });
+        axiomObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.05 });
+
+  const axiomList = document.getElementById('axiom-list');
+  if (axiomList) axiomObs.observe(axiomList);
+}
+
+/* ──────────────────────────────────────────────────────────────────
+   PALABRAS DINÁMICAS — rotación aleatoria
+   ────────────────────────────────────────────────────────────────── */
+function initDynamicWords() {
+  const words = {
+    dw1: ['peligrosas', 'inestables', 'incompletas', 'prematuras', 'asimétricas'],
+    dw2: ['décadas',    'generaciones', 'siglos',   'años',       'ciclos'],
+  };
+
+  Object.entries(words).forEach(([id, pool]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let current = 0;
+
+    setInterval(() => {
+      el.classList.add('changing');
+      setTimeout(() => {
+        current = (current + 1) % pool.length;
+        el.textContent = pool[current];
+        el.classList.remove('changing');
+      }, 300);
+    }, 4000 + Math.random() * 2000);
+  });
+}
+
+/* ──────────────────────────────────────────────────────────────────
+   GLITCH SUTIL — se activa aleatoriamente
+   ────────────────────────────────────────────────────────────────── */
+function initGlitch() {
+  const layer = document.getElementById('glitch-layer');
+  if (!layer) return;
+
+  const trigger = () => {
+    layer.classList.add('active');
+    setTimeout(() => layer.classList.remove('active'), 350);
+    // Siguiente glitch: entre 8 y 22 segundos
+    setTimeout(trigger, 8000 + Math.random() * 14000);
+  };
+
+  setTimeout(trigger, 6000 + Math.random() * 8000);
+}
+
+/* ──────────────────────────────────────────────────────────────────
+   TOAST — frases flotantes periódicas
+   ────────────────────────────────────────────────────────────────── */
+function initToasts() {
+  const el = document.getElementById('toast');
+  const phrases = [
+    'La forma es la única constante.',
+    'El tiempo que pasa no se pierde; se deposita.',
+    'Comprender no es memorizar. Es reconocer.',
+    'La ausencia de ruido es el primer requisito de la escucha.',
+    'Lo que se oculta no siempre es oscuro. A veces, es simplemente frágil.',
+    'Una institución que necesita publicidad ya ha perdido algo esencial.',
+    'El mapa no es el territorio. Pero un buen mapa es casi sagrado.',
+    'La paciencia, a escala suficiente, se convierte en estrategia.',
+  ];
+  let idx = 0;
+
+  const show = () => {
+    el.textContent = phrases[idx % phrases.length];
+    idx++;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 5000);
+    // Próxima aparición: entre 18 y 35 segundos
+    setTimeout(show, 18000 + Math.random() * 17000);
+  };
+
+  // Primera aparición: 12 segundos tras cargar
+  setTimeout(show, 12000);
+}
+</script>
 
 </body>
 </html>
